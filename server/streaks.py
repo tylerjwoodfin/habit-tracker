@@ -8,6 +8,7 @@ from datetime import date, timedelta
 SLEEP_HOURS = 7.0
 SLEEP_NIGHTS = 3
 EXERCISE_DAYS = 5
+STEP_DAYS = 7
 
 
 @dataclass(frozen=True)
@@ -63,6 +64,14 @@ def streaks(days: dict[str, dict], today: date) -> dict:
         elif iso != today.isoformat():
             run = 0
     return {"current": run, "max": best, "maxEnd": best_end}
+
+
+def step_average(steps: dict[str, int], today: date) -> dict:
+    """Mean steps over the 7 full days before today. Days with no total are left out."""
+    week = _back(today - timedelta(days=1), STEP_DAYS)
+    known = [steps[day] for day in week if day in steps]
+    mean = round(sum(known) / len(known)) if known else None
+    return {"average": mean, "days": len(known)}
 
 
 def history(sources: Sources, today: date) -> dict:

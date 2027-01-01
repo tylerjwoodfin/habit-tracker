@@ -2,7 +2,7 @@
 
 from datetime import date, timedelta
 
-from server.streaks import Sources, evaluate, history
+from server.streaks import Sources, evaluate, history, step_average
 
 TODAY = date(2030, 5, 20)
 
@@ -70,3 +70,13 @@ def test_no_data_is_an_empty_today():
     found = history(Sources({}, set(), {}), TODAY)
     assert found["since"] == iso(0)
     assert found["streak"]["current"] == 0
+
+
+def test_step_average_is_the_seven_full_days_before_today():
+    steps = {iso(i): 1000 * i for i in range(1, 8)} | {iso(0): 99999, iso(8): 99999}
+    assert step_average(steps, TODAY) == {"average": 4000, "days": 7}
+
+
+def test_missing_step_days_are_left_out_not_counted_as_zero():
+    assert step_average({iso(1): 3000, iso(5): 5000}, TODAY) == {"average": 4000, "days": 2}
+    assert step_average({iso(20): 3000}, TODAY) == {"average": None, "days": 0}

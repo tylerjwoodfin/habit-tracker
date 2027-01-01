@@ -16,6 +16,21 @@ class SourceError(RuntimeError):
     """A source could not be read. The message is safe to show."""
 
 
+DEMO_GOALS = """# 2030 goals
+
+## Year of the Garden
+Made-up goals for the demo.
+
+1. Grow **three** kinds of tomato
+2. Read 12 books
+4. Learn to juggle
+"""
+
+
+def _is_demo() -> bool:
+    return os.environ.get("DEMO") == "1"
+
+
 @lru_cache(maxsize=1)
 def _mongo():
     from pymongo import MongoClient  # lazy: the demo runs without MongoDB
@@ -45,6 +60,24 @@ def read_workouts(folder: Path) -> set[str]:
     return {w["d"] for w in state.get("workouts") or [] if w.get("d")}
 
 
+def read_steps(today: date) -> dict[str, int]:
+    """Daily step totals for the last two weeks."""
+    if _is_demo():
+        rng = random.Random(today.toordinal())
+        return {(today - timedelta(days=i)).isoformat(): rng.randint(2500, 9000) for i in range(9)}
+    start = (today - timedelta(days=14)).isoformat()
+    rows = _mongo()["steps"]["days"].find({"_id": {"$gte": start}}, {"steps": 1})
+    return {row["_id"]: int(row["steps"]) for row in rows}
+
+
+def read_goals() -> str | None:
+    """The goals note as Markdown, or None when no file is set."""
+    if _is_demo():
+        return DEMO_GOALS
+    path = os.environ.get("GOALS_FILE")
+    return Path(path).read_text(encoding="utf-8") if path else None
+
+
 def demo(today: date) -> Sources:
     """Made-up data that looks the same on every load of a given day."""
     rng = random.Random(today.toordinal())
@@ -61,7 +94,7 @@ def demo(today: date) -> Sources:
 
 def load(today: date) -> Sources:
     """All three sources. Any failure is an error, never a silent miss."""
-    if os.environ.get("DEMO") == "1":
+    if _is_demo():
         return demo(today)
     folder = Path(os.environ.get("OPENGYM_DATA", "/opengym"))
     readers = {

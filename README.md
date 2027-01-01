@@ -19,6 +19,13 @@ A day is green when all three are true:
 
 The rules are in `server/streaks.py`.
 
+## Under the calendar
+
+- **Steps:** the mean of the 7 full days before today. Days with no total are left out, and the page says how many it used.
+- **Goals:** a Markdown note, read on every load. Its first `#` heading is the title of the collapsible section. Headings, lists, paragraphs, bold and strikethrough are shown, and list numbers stay as written.
+
+Neither affects good standing. If one cannot be read, the calendar still loads.
+
 ## Sources
 
 Everything is read, and nothing is written. No personal data belongs in this repo.
@@ -27,6 +34,8 @@ Everything is read, and nothing is written. No personal data belongs in this rep
 |--------|-------|
 | Sleep | MongoDB `sleep.nights`: `{_id: "YYYY-MM-DD", hours}`, dated by the morning the night ended |
 | Food | MongoDB `foodlog.days`: `{_id: "YYYY-MM-DD", entry_count}` |
+| Steps | MongoDB `steps.days`: `{_id: "YYYY-MM-DD", steps}` |
+| Goals | The file named in `GOALS_FILE` |
 | Exercise | [openGym](https://github.com/DuarteSantos8/openGym) `state-*.json` profile |
 
 ## Settings
@@ -35,6 +44,7 @@ Everything is read, and nothing is written. No personal data belongs in this rep
 |----------|---------|
 | `MONGO_URI` | `mongodb://localhost:27017/` |
 | `OPENGYM_DATA` | `/opengym`, the openGym data folder |
+| `GOALS_FILE` | Unset, which hides the goals |
 | `TIMEZONE` | `America/Los_Angeles`, which decides when a day ends |
 | `DEMO` | Set to `1` for made-up data and no sources |
 
