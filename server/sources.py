@@ -1,0 +1,79 @@
+"""Read-only access to the three sources, or made-up data for the demo."""
+
+from __future__ import annotations
+
+import json
+import os
+import random
+from datetime import date, timedelta
+from functools import lru_cache
+from pathlib import Path
+
+from .streaks import Sources
+
+
+class SourceError(RuntimeError):
+    """A source could not be read. The message is safe to show."""
+
+
+@lru_cache(maxsize=1)
+def _mongo():
+    from pymongo import MongoClient  # lazy: the demo runs without MongoDB
+
+    uri = os.environ.get("MONGO_URI", "mongodb://localhost:27017/")
+    return MongoClient(uri, serverSelectionTimeoutMS=4000, tz_aware=True)
+
+
+def read_sleep() -> dict[str, float]:
+    """Hours asleep by the morning the night ended."""
+    rows = _mongo()["sleep"]["nights"].find({}, {"hours": 1})
+    return {row["_id"]: float(row["hours"]) for row in rows}
+
+
+def read_food() -> dict[str, int]:
+    """Entries per day. Days with nothing logged are left out."""
+    rows = _mongo()["foodlog"]["days"].find({"entry_count": {"$gt": 0}}, {"entry_count": 1})
+    return {row["_id"]: int(row["entry_count"]) for row in rows}
+
+
+def read_workouts(folder: Path) -> set[str]:
+    """Workout dates from the largest OpenGym profile in its data folder."""
+    files = sorted(folder.glob("state-*.json"), key=lambda path: path.stat().st_size)
+    if not files:
+        raise FileNotFoundError("no OpenGym profile")
+    state = json.loads(files[-1].read_text(encoding="utf-8"))
+    return {w["d"] for w in state.get("workouts") or [] if w.get("d")}
+
+
+def demo(today: date) -> Sources:
+    """Made-up data that looks the same on every load of a given day."""
+    rng = random.Random(today.toordinal())
+    sleep, workouts, food = {}, set(), {}
+    for back in range(150):
+        iso = (today - timedelta(days=back)).isoformat()
+        sleep[iso] = round(rng.uniform(5.6, 8.9), 2)
+        if back % 3 == 0 and not 24 <= back <= 33:
+            workouts.add(iso)
+        if back < 9 or rng.random() < 0.9:
+            food[iso] = rng.randint(1, 6)
+    return Sources(sleep, workouts, food)
+
+
+def load(today: date) -> Sources:
+    """All three sources. Any failure is an error, never a silent miss."""
+    if os.environ.get("DEMO") == "1":
+        return demo(today)
+    folder = Path(os.environ.get("OPENGYM_DATA", "/opengym"))
+    readers = {
+        "sleep": read_sleep,
+        "exercise": lambda: read_workouts(folder),
+        "food": read_food,
+    }
+    found = {}
+    for name, read in readers.items():
+        try:
+            found[name] = read()
+        except Exception as exc:
+            print(f"{name} source failed: {type(exc).__name__}", flush=True)
+            raise SourceError(f"Couldn't read your {name} data.") from exc
+    return Sources(found["sleep"], found["exercise"], found["food"])

@@ -1,0 +1,13 @@
+export interface Day {
+  good: boolean
+  sleep: { ok: boolean; nights: { date: string; hours: number | null }[] }
+  exercise: { ok: boolean; last: string | null }
+  food: { ok: boolean; entries: number }
+}
+
+export interface History {
+  today: string
+  since: string
+  streak: { current: number; max: number; maxEnd: string | null }
+  days: Record<string, Day>
+}
