@@ -29,10 +29,9 @@ main {
   max-width: 30rem;
   min-height: 100dvh;
   margin: 0 auto;
-  padding: max(1.25rem, env(safe-area-inset-top)) 1rem max(1.5rem, env(safe-area-inset-bottom));
+  padding: max(clamp(1.25rem, 4vh, 3rem), env(safe-area-inset-top)) 1rem max(1.5rem, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
-  justify-content: center;
   gap: 1.25rem;
 }
 
@@ -117,6 +116,25 @@ button.tile:active { transform: scale(0.92); }
 .loading { text-align: center; color: var(--soft); font-size: 1.2rem; }
 .problem { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .problem button { padding: 0.7rem 1.1rem; flex: none; }
+
+.steps, .goals { background: var(--board); border-radius: 1.5rem; box-shadow: 0 5px 0 var(--edge); }
+.steps { display: flex; align-items: center; gap: 1rem; padding: 0.9rem 1.25rem; }
+.steps svg { width: 3rem; flex: none; }
+.steps p { color: var(--soft); line-height: 1.25; }
+.steps strong { display: block; color: var(--ink); font-size: 1.9rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.shoe .upper { fill: var(--violet); }
+.shoe .laces { fill: none; stroke: var(--board); stroke-width: 2.5; stroke-linecap: round; }
+.shoe .sole { fill: var(--gold); }
+
+.goals summary { display: flex; align-items: center; justify-content: space-between; min-height: 3.5rem; padding: 0 1.25rem; border-radius: inherit; font-size: 1.2rem; font-weight: 600; cursor: pointer; list-style: none; touch-action: manipulation; }
+.goals summary::-webkit-details-marker { display: none; }
+.goals summary .arrow { width: 1.25rem; transform: rotate(90deg); transition: transform 160ms; }
+.goals[open] summary .arrow { transform: rotate(-90deg); }
+.goals > div { padding: 0 1.25rem 1.25rem; display: grid; gap: 0.75rem; overflow-wrap: anywhere; }
+.goals h3 { font-size: 1.1rem; font-weight: 600; color: var(--violet); }
+.goals p { color: var(--soft); }
+.goals ol, .goals ul { padding-left: 1.6rem; display: grid; gap: 0.6rem; }
+.goals li::marker { color: var(--violet); font-weight: 650; }
 
 .sheet {
   width: 100%;

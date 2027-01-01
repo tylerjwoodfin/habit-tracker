@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { longDate, monthGrid, monthName, monthOf, shiftMonth, shortDate } from './calendar'
 import { DaySheet } from './DaySheet'
 import { Arrow, Flame, Trophy } from './Icons'
+import { Goals, Steps } from './Extras'
 import type { History } from './types'
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
@@ -179,6 +180,9 @@ export function App() {
           Back to today
         </button>
       )}
+
+      <Steps steps={history.steps} />
+      <Goals goals={history.goals} />
 
       {open && days[open] && (
         <DaySheet iso={open} day={days[open]} isToday={open === today} onClose={() => setOpen(undefined)} />

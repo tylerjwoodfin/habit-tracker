@@ -15,6 +15,14 @@ export const Trophy = () => (
   </svg>
 )
 
+export const Shoe = () => (
+  <svg {...svg} className="shoe">
+    <path className="upper" d="M6 13c3 3 7 3 10-1l4 1c3 7 8 10 15 11 5 1 8 4 8 9H5V16c0-1 0-2 1-3z" />
+    <path className="laces" d="M21 20l5-3M25 24l5-3" />
+    <path className="sole" d="M5 33h38v2a5 5 0 0 1-5 5H9a4 4 0 0 1-4-4z" />
+  </svg>
+)
+
 export const Arrow = ({ flip = false }: { flip?: boolean }) => (
   <svg viewBox="0 0 24 24" aria-hidden className="arrow">
     <path d={flip ? 'M9 5l7 7-7 7' : 'M15 5l-7 7 7 7'} />

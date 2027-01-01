@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -21,6 +22,14 @@ app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 
+def _extra(name: str, read: Callable[[], dict]) -> dict:
+    try:
+        return read()
+    except Exception as exc:
+        print(f"{name} failed: {type(exc).__name__}", flush=True)
+        return {"error": f"Couldn't read your {name}."}
+
+
 @app.get("/healthz")
 def healthz() -> dict:
     """The process is up. Says nothing about the sources."""
@@ -36,7 +45,11 @@ def get_history() -> JSONResponse:
         found = sources.load(today)
     except sources.SourceError as exc:
         return JSONResponse({"error": str(exc)}, status_code=503, headers=headers)
-    return JSONResponse(streaks.history(found, today), headers=headers)
+    body = streaks.history(found, today)
+    # Extras: when one cannot be read, the calendar still loads.
+    body["steps"] = _extra("steps", lambda: streaks.step_average(sources.read_steps(today), today))
+    body["goals"] = _extra("goals", lambda: {"markdown": sources.read_goals()})
+    return JSONResponse(body, headers=headers)
 
 
 if STATIC.is_dir():
