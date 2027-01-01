@@ -1,0 +1,17 @@
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# This repo is public. Health data lives in the sources, never here.
+data/
+*.json.bak
+state-*.json
+export.zip
+export.xml
