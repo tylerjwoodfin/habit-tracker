@@ -16,18 +16,11 @@ class SourceError(RuntimeError):
     """A source could not be read. The message is safe to show."""
 
 
-DEMO_GOALS = """# 2030 goals
-
-## Year of the Garden
-Made-up goals for the demo.
-
-1. Grow **three** kinds of tomato
-2. Read 12 books
-4. Learn to juggle
-"""
+DEMO_FOODS = ["oatmeal", "apple", "burrito", "tofu stir fry", "popcorn", "lentil soup", "toast"]
 
 
-def _is_demo() -> bool:
+def is_demo() -> bool:
+    """Made-up data only: no source is read or written."""
     return os.environ.get("DEMO") == "1"
 
 
@@ -62,7 +55,7 @@ def read_workouts(folder: Path) -> set[str]:
 
 def read_steps(today: date) -> dict[str, int]:
     """Daily step totals for the last two weeks."""
-    if _is_demo():
+    if is_demo():
         rng = random.Random(today.toordinal())
         return {(today - timedelta(days=i)).isoformat(): rng.randint(2500, 9000) for i in range(9)}
     start = (today - timedelta(days=14)).isoformat()
@@ -70,12 +63,29 @@ def read_steps(today: date) -> dict[str, int]:
     return {row["_id"]: int(row["steps"]) for row in rows}
 
 
-def read_goals() -> str | None:
-    """The goals note as Markdown, or None when no file is set."""
-    if _is_demo():
-        return DEMO_GOALS
-    path = os.environ.get("GOALS_FILE")
-    return Path(path).read_text(encoding="utf-8") if path else None
+def read_day(day: date, today: date) -> dict:
+    """One day's facts: the night that starts that evening, steps, and food."""
+    iso = day.isoformat()
+    morning = (day + timedelta(days=1)).isoformat()
+    if is_demo():
+        found = demo(today)
+        rng = random.Random(day.toordinal())
+        count = found.food.get(iso, 0)
+        food = [
+            {"food": name, "calories": rng.randrange(80, 700, 10)}
+            for name in rng.sample(DEMO_FOODS, count)
+        ]
+        steps = rng.randint(2500, 9000) if day < today else None
+        return {"sleep": found.sleep.get(morning), "steps": steps, "food": food}
+    mongo = _mongo()
+    night = mongo["sleep"]["nights"].find_one({"_id": morning}) or {}
+    walked = mongo["steps"]["days"].find_one({"_id": iso}) or {}
+    logged = mongo["foodlog"]["days"].find_one({"_id": iso}) or {}
+    food = [
+        {"food": str(entry["food"]), "calories": int(entry["calories"])}
+        for entry in logged.get("entries") or []
+    ]
+    return {"sleep": night.get("hours"), "steps": walked.get("steps"), "food": food}
 
 
 def demo(today: date) -> Sources:
@@ -94,7 +104,7 @@ def demo(today: date) -> Sources:
 
 def load(today: date) -> Sources:
     """All three sources. Any failure is an error, never a silent miss."""
-    if _is_demo():
+    if is_demo():
         return demo(today)
     folder = Path(os.environ.get("OPENGYM_DATA", "/opengym"))
     readers = {

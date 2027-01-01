@@ -138,7 +138,7 @@ export function App() {
         </div>
         <div className={`grid days ${direction}`} key={month}>
           {grid.map((iso, i) => {
-            if (!iso) return <span key={`blank-${i}`} />
+            if (!iso) return <span key={`blank-${i}`} className="blank" />
             const number = Number(iso.slice(8))
             const day = days[iso]
             if (!day) return <span key={iso} className="tile out">{number}</span>
@@ -185,7 +185,7 @@ export function App() {
       <Goals goals={history.goals} />
 
       {open && days[open] && (
-        <DaySheet iso={open} day={days[open]} isToday={open === today} onClose={() => setOpen(undefined)} />
+        <DaySheet iso={open} day={days[open]} today={today} history={history} onSaved={load} onClose={() => setOpen(undefined)} />
       )}
     </main>
   )

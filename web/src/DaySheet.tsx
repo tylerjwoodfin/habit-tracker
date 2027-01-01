@@ -1,17 +1,21 @@
 import { useEffect, useRef } from 'react'
-import { longDate, weekday } from './calendar'
-import { Mark } from './Icons'
+import { eveningBefore, longDate, weekday } from './calendar'
+import { DayFacts } from './DayFacts'
+import { Arrow, Mark } from './Icons'
 import { duration, exerciseReason, foodReason, sleepReason } from './reasons'
-import type { Day } from './types'
+import { SocialEvent } from './SocialEvent'
+import type { Day, History } from './types'
 
 interface Props {
   iso: string
   day: Day
-  isToday: boolean
+  today: string
+  history: History
+  onSaved: () => void
   onClose: () => void
 }
 
-export function DaySheet({ iso, day, isToday, onClose }: Props) {
+export function DaySheet({ iso, day, today, history, onSaved, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const element = dialog.current
@@ -25,14 +29,18 @@ export function DaySheet({ iso, day, isToday, onClose }: Props) {
     { name: 'Food log', ok: day.food.ok, why: foodReason(day.food) },
   ]
   const met = checks.filter((check) => check.ok).length
-  const verdict = day.good ? 'Good standing!' : `${met} of 3${isToday ? ' so far' : ''}`
+  const verdict = day.good ? 'Good standing!' : `${met} of 3${iso === today ? ' so far' : ''}`
+
+  const { goals, exerciseUrl } = history
+  const canLog =
+    !('error' in goals) && goals.markdown !== null && (!goals.year || goals.year === Number(iso.slice(0, 4)))
 
   return (
     <dialog
       ref={dialog}
       className="sheet"
       aria-labelledby="sheet-title"
-      onClose={onClose}
+      onClose={(event) => event.target === dialog.current && onClose()}
       onClick={(event) => event.target === dialog.current && dialog.current.close()}
     >
       <div className="sheet-body">
@@ -41,30 +49,47 @@ export function DaySheet({ iso, day, isToday, onClose }: Props) {
           {verdict}
         </h2>
         <ul className="checks">
-          {checks.map((check) => (
-            <li key={check.name} className={check.ok ? 'ok' : ''}>
-              <span className="badge">
-                <Mark ok={check.ok} />
-              </span>
-              <div>
-                <strong>
-                  {check.name}
-                  <span className="sr-only">{check.ok ? ': met' : ': not met'}</span>
-                </strong>
-                <p>{check.why}</p>
-                {check.name === 'Sleep' && (
-                  <ol className="nights">
-                    {[...day.sleep.nights].reverse().map((night) => (
-                      <li key={night.date} className={(night.hours ?? 0) > 7 ? 'ok' : ''}>
-                        {weekday(night.date)} {night.hours === null ? '–' : duration(night.hours)}
-                      </li>
-                    ))}
-                  </ol>
+          {checks.map((check) => {
+            const row = (
+              <>
+                <span className="badge">
+                  <Mark ok={check.ok} />
+                </span>
+                <div>
+                  <strong>
+                    {check.name}
+                    <span className="sr-only">{check.ok ? ': met' : ': not met'}</span>
+                  </strong>
+                  <p>{check.why}</p>
+                  {check.name === 'Sleep' && (
+                    <ol className="nights">
+                      {[...day.sleep.nights].reverse().map((night) => (
+                        <li key={night.date} className={(night.hours ?? 0) > 7 ? 'ok' : ''}>
+                          {weekday(eveningBefore(night.date))} {night.hours === null ? '–' : duration(night.hours)}
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </div>
+              </>
+            )
+            return (
+              <li key={check.name} className={check.ok ? 'ok' : ''}>
+                {check.name === 'Exercise' && exerciseUrl ? (
+                  <a href={exerciseUrl} target="_blank" rel="noreferrer">
+                    {row}
+                    <Arrow flip />
+                  </a>
+                ) : (
+                  row
                 )}
-              </div>
-            </li>
-          ))}
+              </li>
+            )
+          })}
         </ul>
+        <DayFacts iso={iso} today={today}>
+          {canLog && <SocialEvent iso={iso} onSaved={onSaved} />}
+        </DayFacts>
         <button className="close" onClick={() => dialog.current?.close()}>
           Close
         </button>

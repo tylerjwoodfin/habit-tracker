@@ -5,6 +5,12 @@ export interface Day {
   food: { ok: boolean; entries: number }
 }
 
+export interface DayDetails {
+  sleep: number | null
+  steps: number | null
+  food: { food: string; calories: number }[]
+}
+
 export interface Failed {
   error: string
 }
@@ -15,5 +21,6 @@ export interface History {
   streak: { current: number; max: number; maxEnd: string | null }
   days: Record<string, Day>
   steps: { average: number | null; days: number } | Failed
-  goals: { markdown: string | null } | Failed
+  exerciseUrl: string | null
+  goals: { markdown: string | null; year: number | null } | Failed
 }
