@@ -13,7 +13,7 @@ export function shiftMonth(month: string, by: number): string {
   return new Date(Date.UTC(year, number - 1 + by, 1)).toISOString().slice(0, 7)
 }
 
-/** The month as a Sunday-first grid. Blanks pad the first week. */
+/** The month as six Sunday-first weeks, so every month is the same height. */
 export function monthGrid(month: string): (string | null)[] {
   const blanks = utc(`${month}-01`).getUTCDay()
   const length = utc(`${shiftMonth(month, 1)}-01`).getTime() - utc(`${month}-01`).getTime()
@@ -21,7 +21,8 @@ export function monthGrid(month: string): (string | null)[] {
     { length: length / 86_400_000 },
     (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`,
   )
-  return [...Array<null>(blanks).fill(null), ...days]
+  const cells = [...Array<null>(blanks).fill(null), ...days]
+  return [...cells, ...Array<null>(42 - cells.length).fill(null)]
 }
 
 export const daysBetween = (from: string, to: string) =>

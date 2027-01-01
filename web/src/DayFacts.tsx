@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { daysBetween, weekday } from './calendar'
 import { Arrow } from './Icons'
 import { duration } from './reasons'
@@ -13,7 +13,7 @@ function missing(iso: string, today: string, what: 'sleep' | 'steps'): string {
   return ago === 1 ? 'Not in yet' : 'Not recorded'
 }
 
-export function DayFacts({ iso, today }: { iso: string; today: string }) {
+export function DayFacts({ iso, today, children }: { iso: string; today: string; children: ReactNode }) {
   const [details, setDetails] = useState<DayDetails>()
   const [failed, setFailed] = useState(false)
 
@@ -26,7 +26,14 @@ export function DayFacts({ iso, today }: { iso: string; today: string }) {
     return () => request.abort()
   }, [iso])
 
-  if (failed) return <p className="facts" role="alert">Couldn't load sleep, steps and food.</p>
+  if (failed) {
+    return (
+      <div className="facts">
+        <p role="alert">Couldn't load sleep, steps and food.</p>
+        {children}
+      </div>
+    )
+  }
 
   const fact = (value: string | null | undefined, what: 'sleep' | 'steps') => {
     if (!details) return <dd className="none">…</dd>
@@ -65,6 +72,7 @@ export function DayFacts({ iso, today }: { iso: string; today: string }) {
       ) : (
         <p className="food empty">{details ? 'No food logged' : 'Food …'}</p>
       )}
+      {children}
     </div>
   )
 }

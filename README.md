@@ -23,6 +23,8 @@ The rules are in `server/streaks.py`.
 
 Tapping a day also shows the sleep for the night that **starts** that evening, its step total, and the food logged with calories. The sleep check looks at the nights before the day, so the two can differ.
 
+**+ Social Event** asks for a name and adds `- YYYY-MM-DD: name` to a `## Social Event Log` section at the end of the goals note. It shows only for days in the year named in the note's file name.
+
 ## Under the calendar
 
 - **Steps:** the mean of the 7 full days before today. Days with no total are left out, and the page says how many it used.
@@ -32,7 +34,7 @@ Neither affects good standing. If one cannot be read, the calendar still loads.
 
 ## Sources
 
-Everything is read, and nothing is written. No personal data belongs in this repo.
+The sources are only read. The goals note is the one file the app writes, and only to add social events. No personal data belongs in this repo.
 
 | Source | Where |
 |--------|-------|
@@ -48,7 +50,8 @@ Everything is read, and nothing is written. No personal data belongs in this rep
 |----------|---------|
 | `MONGO_URI` | `mongodb://localhost:27017/` |
 | `OPENGYM_DATA` | `/opengym`, the openGym data folder |
-| `GOALS_FILE` | Unset, which hides the goals |
+| `GOALS_FILE` | Unset, which hides the goals. The app needs to write to its folder |
+| `EXERCISE_URL` | Unset. When set, tapping Exercise in a day opens it |
 | `TIMEZONE` | `America/Los_Angeles`, which decides when a day ends |
 | `DEMO` | Set to `1` for made-up data and no sources |
 
