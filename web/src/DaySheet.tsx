@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { longDate, weekday } from './calendar'
+import { eveningBefore, longDate, weekday } from './calendar'
+import { DayFacts } from './DayFacts'
 import { Mark } from './Icons'
 import { duration, exerciseReason, foodReason, sleepReason } from './reasons'
 import type { Day } from './types'
@@ -7,11 +8,11 @@ import type { Day } from './types'
 interface Props {
   iso: string
   day: Day
-  isToday: boolean
+  today: string
   onClose: () => void
 }
 
-export function DaySheet({ iso, day, isToday, onClose }: Props) {
+export function DaySheet({ iso, day, today, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const element = dialog.current
@@ -25,7 +26,7 @@ export function DaySheet({ iso, day, isToday, onClose }: Props) {
     { name: 'Food log', ok: day.food.ok, why: foodReason(day.food) },
   ]
   const met = checks.filter((check) => check.ok).length
-  const verdict = day.good ? 'Good standing!' : `${met} of 3${isToday ? ' so far' : ''}`
+  const verdict = day.good ? 'Good standing!' : `${met} of 3${iso === today ? ' so far' : ''}`
 
   return (
     <dialog
@@ -56,7 +57,7 @@ export function DaySheet({ iso, day, isToday, onClose }: Props) {
                   <ol className="nights">
                     {[...day.sleep.nights].reverse().map((night) => (
                       <li key={night.date} className={(night.hours ?? 0) > 7 ? 'ok' : ''}>
-                        {weekday(night.date)} {night.hours === null ? '–' : duration(night.hours)}
+                        {weekday(eveningBefore(night.date))} {night.hours === null ? '–' : duration(night.hours)}
                       </li>
                     ))}
                   </ol>
@@ -65,6 +66,7 @@ export function DaySheet({ iso, day, isToday, onClose }: Props) {
             </li>
           ))}
         </ul>
+        <DayFacts iso={iso} today={today} />
         <button className="close" onClick={() => dialog.current?.close()}>
           Close
         </button>

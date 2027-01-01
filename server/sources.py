@@ -26,6 +26,8 @@ Made-up goals for the demo.
 4. Learn to juggle
 """
 
+DEMO_FOODS = ["oatmeal", "apple", "burrito", "tofu stir fry", "popcorn", "lentil soup", "toast"]
+
 
 def _is_demo() -> bool:
     return os.environ.get("DEMO") == "1"
@@ -68,6 +70,31 @@ def read_steps(today: date) -> dict[str, int]:
     start = (today - timedelta(days=14)).isoformat()
     rows = _mongo()["steps"]["days"].find({"_id": {"$gte": start}}, {"steps": 1})
     return {row["_id"]: int(row["steps"]) for row in rows}
+
+
+def read_day(day: date, today: date) -> dict:
+    """One day's facts: the night that starts that evening, steps, and food."""
+    iso = day.isoformat()
+    morning = (day + timedelta(days=1)).isoformat()
+    if _is_demo():
+        found = demo(today)
+        rng = random.Random(day.toordinal())
+        count = found.food.get(iso, 0)
+        food = [
+            {"food": name, "calories": rng.randrange(80, 700, 10)}
+            for name in rng.sample(DEMO_FOODS, count)
+        ]
+        steps = rng.randint(2500, 9000) if day < today else None
+        return {"sleep": found.sleep.get(morning), "steps": steps, "food": food}
+    mongo = _mongo()
+    night = mongo["sleep"]["nights"].find_one({"_id": morning}) or {}
+    walked = mongo["steps"]["days"].find_one({"_id": iso}) or {}
+    logged = mongo["foodlog"]["days"].find_one({"_id": iso}) or {}
+    food = [
+        {"food": str(entry["food"]), "calories": int(entry["calories"])}
+        for entry in logged.get("entries") or []
+    ]
+    return {"sleep": night.get("hours"), "steps": walked.get("steps"), "food": food}
 
 
 def read_goals() -> str | None:

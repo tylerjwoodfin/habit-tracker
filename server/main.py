@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import Callable
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -50,6 +50,20 @@ def get_history() -> JSONResponse:
     body["steps"] = _extra("steps", lambda: streaks.step_average(sources.read_steps(today), today))
     body["goals"] = _extra("goals", lambda: {"markdown": sources.read_goals()})
     return JSONResponse(body, headers=headers)
+
+
+@app.get("/api/days/{day}")
+def get_day(day: date) -> JSONResponse:
+    """Sleep, steps and food for one day, loaded when its square is tapped."""
+    headers = {"Cache-Control": "no-store"}
+    try:
+        found = sources.read_day(day, datetime.now(ZONE).date())
+    except Exception as exc:
+        print(f"day failed: {type(exc).__name__}", flush=True)
+        return JSONResponse(
+            {"error": "Couldn't read this day."}, status_code=503, headers=headers
+        )
+    return JSONResponse(found, headers=headers)
 
 
 if STATIC.is_dir():

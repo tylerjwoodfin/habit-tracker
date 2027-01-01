@@ -19,6 +19,10 @@ A day is green when all three are true:
 
 The rules are in `server/streaks.py`.
 
+## A day's details
+
+Tapping a day also shows the sleep for the night that **starts** that evening, its step total, and the food logged with calories. The sleep check looks at the nights before the day, so the two can differ.
+
 ## Under the calendar
 
 - **Steps:** the mean of the 7 full days before today. Days with no total are left out, and the page says how many it used.

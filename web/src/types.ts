@@ -5,6 +5,12 @@ export interface Day {
   food: { ok: boolean; entries: number }
 }
 
+export interface DayDetails {
+  sleep: number | null
+  steps: number | null
+  food: { food: string; calories: number }[]
+}
+
 export interface Failed {
   error: string
 }

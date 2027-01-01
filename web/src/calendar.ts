@@ -27,6 +27,10 @@ export function monthGrid(month: string): (string | null)[] {
 export const daysBetween = (from: string, to: string) =>
   Math.round((utc(to).getTime() - utc(from).getTime()) / 86_400_000)
 
+/** The evening a night began, from the morning it ended. */
+export const eveningBefore = (iso: string) =>
+  new Date(utc(iso).getTime() - 86_400_000).toISOString().slice(0, 10)
+
 export const monthName = (month: string) => format(`${month}-01`, { month: 'long' })
 export const longDate = (iso: string) =>
   format(iso, { weekday: 'long', month: 'long', day: 'numeric' })

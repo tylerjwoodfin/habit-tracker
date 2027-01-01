@@ -185,7 +185,7 @@ export function App() {
       <Goals goals={history.goals} />
 
       {open && days[open] && (
-        <DaySheet iso={open} day={days[open]} isToday={open === today} onClose={() => setOpen(undefined)} />
+        <DaySheet iso={open} day={days[open]} today={today} onClose={() => setOpen(undefined)} />
       )}
     </main>
   )

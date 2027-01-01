@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { monthGrid, shiftMonth } from './calendar'
+import { eveningBefore, monthGrid, shiftMonth } from './calendar'
 import { duration, exerciseReason, foodReason, sleepReason } from './reasons'
 
 test('months shift across years', () => {
@@ -17,6 +17,10 @@ test('the grid starts on Sunday and has every day', () => {
 test('a night just under 7 hours never reads as 7h', () => {
   expect(duration(6.999)).toBe('6h 59m')
   expect(duration(7.5)).toBe('7h 30m')
+})
+
+test('a night is named by the evening it began', () => {
+  expect(eveningBefore('2030-03-01')).toBe('2030-02-28')
 })
 
 test('reasons', () => {
