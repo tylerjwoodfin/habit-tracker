@@ -1,0 +1,74 @@
+import { useEffect, useRef } from 'react'
+import { longDate, weekday } from './calendar'
+import { Mark } from './Icons'
+import { duration, exerciseReason, foodReason, sleepReason } from './reasons'
+import type { Day } from './types'
+
+interface Props {
+  iso: string
+  day: Day
+  isToday: boolean
+  onClose: () => void
+}
+
+export function DaySheet({ iso, day, isToday, onClose }: Props) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const element = dialog.current
+    element?.showModal()
+    return () => element?.close()
+  }, [])
+
+  const checks = [
+    { name: 'Sleep', ok: day.sleep.ok, why: sleepReason(day.sleep) },
+    { name: 'Exercise', ok: day.exercise.ok, why: exerciseReason(day.exercise, iso) },
+    { name: 'Food log', ok: day.food.ok, why: foodReason(day.food) },
+  ]
+  const met = checks.filter((check) => check.ok).length
+  const verdict = day.good ? 'Good standing!' : `${met} of 3${isToday ? ' so far' : ''}`
+
+  return (
+    <dialog
+      ref={dialog}
+      className="sheet"
+      aria-labelledby="sheet-title"
+      onClose={onClose}
+      onClick={(event) => event.target === dialog.current && dialog.current.close()}
+    >
+      <div className="sheet-body">
+        <p className="sheet-date">{longDate(iso)}</p>
+        <h2 id="sheet-title" className={day.good ? 'good' : ''}>
+          {verdict}
+        </h2>
+        <ul className="checks">
+          {checks.map((check) => (
+            <li key={check.name} className={check.ok ? 'ok' : ''}>
+              <span className="badge">
+                <Mark ok={check.ok} />
+              </span>
+              <div>
+                <strong>
+                  {check.name}
+                  <span className="sr-only">{check.ok ? ': met' : ': not met'}</span>
+                </strong>
+                <p>{check.why}</p>
+                {check.name === 'Sleep' && (
+                  <ol className="nights">
+                    {[...day.sleep.nights].reverse().map((night) => (
+                      <li key={night.date} className={(night.hours ?? 0) > 7 ? 'ok' : ''}>
+                        {weekday(night.date)} {night.hours === null ? '–' : duration(night.hours)}
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+        <button className="close" onClick={() => dialog.current?.close()}>
+          Close
+        </button>
+      </div>
+    </dialog>
+  )
+}
